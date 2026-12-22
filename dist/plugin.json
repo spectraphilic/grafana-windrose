@@ -25,10 +25,10 @@
         },
         "updated": "2026-12-22",
         "screenshots": [],
-        "version": "0.1.0"
+        "version": "0.2.0"
     },
     "dependencies": {
-        "grafanaDependency": ">=10.0.3",
+        "grafanaDependency": ">=13.0.0",
         "plugins": []
     },
     "buildMode": "production"
