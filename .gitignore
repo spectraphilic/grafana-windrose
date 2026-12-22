@@ -33,3 +33,8 @@ e2e-results/
 .idea
 
 .eslintcache
+
+# Playwright artifacts
+test-results/
+playwright-report/
+playwright/.auth/

@@ -1,0 +1,9 @@
+apiVersion: 1
+
+# The uid must match the datasource referenced by test-dashboard.json.
+datasources:
+  - name: TestData
+    type: testdata
+    uid: ef504235-0b50-4b41-9f66-53db140369b6
+    access: proxy
+    editable: true
