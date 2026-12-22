@@ -298,31 +298,37 @@ export const SimplePanel: React.FC<Props> = ({ options, data, width, height }) =
 
   const [legendTransform, setLegendTransform] = React.useState<string | undefined>(undefined);
 
-  React.useEffect(() => {
-    const legendGroup = document.querySelector('.legend-group');
-    if (!(legendGroup instanceof SVGGElement)) {
-      return;
-    }
-    const bbox = legendGroup.getBBox();
-    const legendWidth = bbox.width;
-    const legendHeight = bbox.height;
+  const legendGroupRef = React.useCallback(
+    (node: SVGGElement | null) => {
+      if (node === null) {
+        return;
+      }
 
-    let transform;
-    switch (options.windroseAlignment) {
-      case 'top':
-        transform = `translate(${-legendWidth / 2}, ${height / 2 - legendHeight})`;
-        break;
-      case 'bottom':
-        transform = `translate(${-legendWidth / 2}, ${-height / 2 + margin.top})`;
-        break;
-      case 'left':
-      case 'center':
-      default:
-        transform = `translate(${width / 2 - legendWidth}, ${-height / 2 + margin.top})`;
-    }
+      const bbox = node.getBBox();
+      const legendWidth = bbox.width;
+      const legendHeight = bbox.height;
 
-    setLegendTransform(transform);
-  }, [width, height, margin, outerRadius, options.windroseAlignment, options.legendFontSize, zLabels]);
+      let transform;
+      switch (options.windroseAlignment) {
+        case 'top':
+          transform = `translate(${-legendWidth / 2}, ${height / 2 - legendHeight})`;
+          break;
+        case 'bottom':
+          transform = `translate(${-legendWidth / 2}, ${-height / 2 + margin.top})`;
+          break;
+        case 'left':
+        case 'center':
+        default:
+          transform = `translate(${width / 2 - legendWidth}, ${-height / 2 + margin.top})`;
+      }
+
+      setLegendTransform(transform);
+    },
+    // zLabels and legendFontSize change the legend size, which is only known
+    // by measuring the DOM node.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [width, height, margin, options.windroseAlignment, options.legendFontSize, zLabels]
+  );
 
   return (
     <div
@@ -419,7 +425,7 @@ export const SimplePanel: React.FC<Props> = ({ options, data, width, height }) =
               ))}
           </g>
         </g>
-        <g className="legend-group" transform={legendTransform}>
+        <g ref={legendGroupRef} className="legend-group" transform={legendTransform}>
           {zLabels
             .slice()
             .reverse()
