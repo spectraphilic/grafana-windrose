@@ -2,7 +2,6 @@ This Grafana plugin looks like:
 
 ![Image of Windrose Grafana plugin](windrose-light.png)
 
-
 # Disclaimer
 
 This plugin has been tested with Grafana 10.x but there's still
@@ -19,7 +18,7 @@ $ sudo su -
 # git clone https://github.com/spectraphilic/grafana-windrose.git
 ```
 
-Allow loading this plugin, in ``/etc/grafana/grafana.ini``:
+Allow loading this plugin, in `/etc/grafana/grafana.ini`:
 
 ```
 [plugins]
@@ -28,7 +27,7 @@ allow_loading_unsigned_plugins = spectraphilic-windrose-panel
 
 Restart Grafana service.
 
-Add a panel to your dashboard with the *Windrose* visualization type. Set up the
+Add a panel to your dashboard with the _Windrose_ visualization type. Set up the
 query to provide data with `speed` and `direction` fields. The speed can be in
 the unit of your choice (can be set in the settings), while the direction is
 always in degrees.
@@ -68,13 +67,13 @@ VictoriaMetrics.
 
 Set a query for speed:
 
-- Metrics browser: ``meteo_ws_mean{location="$location"}``
-- Legend: ``speed``
+- Metrics browser: `meteo_ws_mean{location="$location"}`
+- Legend: `speed`
 
 Set another query for direction:
 
-- Metrics browser: ``meteo_wd_mean{location="$location"}``
-- Legend: ``direction``
+- Metrics browser: `meteo_wd_mean{location="$location"}`
+- Legend: `direction`
 
 This information was provided by @newrushbolt ; for further details see
 https://github.com/spectraphilic/grafana-windrose/issues/18#issuecomment-1007648330

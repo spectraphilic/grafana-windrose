@@ -1,0 +1,5 @@
+# Build output (mirrors the eslint ignore)
+dist/
+
+# Tool caches
+.eslintcache

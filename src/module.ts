@@ -5,7 +5,7 @@ import { SimplePanel } from './components/SimplePanel';
 export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOptions((builder) => {
   return builder
     .addSliderInput({
-      category: ["Display"],
+      category: ['Display'],
       path: 'opacity',
       name: 'Opacity',
       settings: {
@@ -16,7 +16,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       defaultValue: 0.6,
     })
     .addNumberInput({
-      category: ["Direction"],
+      category: ['Direction'],
       path: 'slices',
       name: 'Cake slices',
       settings: {
@@ -26,7 +26,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       defaultValue: 32,
     })
     .addRadio({
-      category: ["Direction"],
+      category: ['Direction'],
       path: 'x_grid',
       name: 'Grid labels',
       defaultValue: 'degrees',
@@ -41,10 +41,10 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
             label: 'Compass',
           },
         ],
-      }
+      },
     })
     .addSliderInput({
-      category: ["Speed"],
+      category: ['Speed'],
       path: 'rings',
       name: 'Rings',
       settings: {
@@ -59,7 +59,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       path: 'start',
       name: 'Start',
       settings: {
-        'min': 0,
+        min: 0,
       },
       defaultValue: 0,
     })
@@ -76,7 +76,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       defaultValue: 'velocityms',
     })
     .addRadio({
-      category: ["Speed"],
+      category: ['Speed'],
       path: 'scale',
       name: 'Scale',
       defaultValue: 'absolute',
@@ -91,10 +91,10 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
             label: 'Percent',
           },
         ],
-      }
+      },
     })
     .addRadio({
-      category: ["Alignment"],
+      category: ['Alignment'],
       path: 'windroseAlignment',
       name: 'Windrose Alignment',
       defaultValue: 'center',
@@ -108,7 +108,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       },
     })
     .addSliderInput({
-      category: ["Font Sizes"],
+      category: ['Font Sizes'],
       path: 'legendFontSize',
       name: 'Legend Font Size',
       settings: {
@@ -119,7 +119,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       defaultValue: 12,
     })
     .addSliderInput({
-      category: ["Font Sizes"],
+      category: ['Font Sizes'],
       path: 'speedFontSize',
       name: 'Speed Font Size',
       settings: {
@@ -130,7 +130,7 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
       defaultValue: 14,
     })
     .addSliderInput({
-      category: ["Font Sizes"],
+      category: ['Font Sizes'],
       path: 'directionFontSize',
       name: 'Direction Font Size',
       settings: {
@@ -139,5 +139,5 @@ export const plugin = new PanelPlugin<SimpleOptions>(SimplePanel).setPanelOption
         step: 1,
       },
       defaultValue: 14,
-    })
+    });
 });
