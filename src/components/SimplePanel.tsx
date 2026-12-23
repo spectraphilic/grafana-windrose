@@ -3,6 +3,7 @@ import { GrafanaTheme2, PanelProps, getValueFormat } from '@grafana/data';
 import { SimpleOptions } from 'types';
 import { css, cx } from '@emotion/css';
 import { useStyles2, useTheme2 } from '@grafana/ui';
+import { PanelDataErrorView } from '@grafana/runtime';
 import * as d3 from 'd3';
 
 interface Props extends PanelProps<SimpleOptions> {}
@@ -108,20 +109,18 @@ const getIntervalIndex = (value: number, intervals: Array<[number, number]>, max
   return null;
 };
 
-export const SimplePanel: React.FC<Props> = ({ options, data, width, height }) => {
+export const SimplePanel: React.FC<Props> = ({ id, options, data, width, height, fieldConfig }) => {
   const theme = useTheme2();
   const styles = useStyles2(() => getStyles(theme, options));
 
-  let speeds: number[];
-  let angles: number[];
+  let speeds: number[] = [];
+  let angles: number[] = [];
 
-  if (data.series.length === 0) {
-    throw new Error('Minimum of 1 series required');
-  } else if (data.series.length === 1) {
+  if (data.series.length === 1) {
     const fields = data.series[0].fields;
     speeds = fields.find((field, index) => field.name === 'speed')?.values || [];
     angles = fields.find((field, index) => field.name === 'direction')?.values || [];
-  } else {
+  } else if (data.series.length > 1) {
     const speedSeries =
       data.series.find((series, index) => {
         series.fields.some((field) => field.name === 'speed');
@@ -329,6 +328,10 @@ export const SimplePanel: React.FC<Props> = ({ options, data, width, height }) =
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [width, height, margin, options.windroseAlignment, options.legendFontSize, zLabels]
   );
+
+  if (data.series.length === 0) {
+    return <PanelDataErrorView panelId={id} fieldConfig={fieldConfig} data={data} />;
+  }
 
   return (
     <div

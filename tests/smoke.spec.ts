@@ -12,7 +12,7 @@ test('windrose panel renders on the provisioned dashboard', async ({ page }) => 
   // Grafana versions).
   await expect(page.locator('svg g.legend-group')).toBeVisible();
 
-  // The plugin throws this via its error boundary when a query returns no
-  // series (SimplePanel.tsx).
-  await expect(page.getByText('Minimum of 1 series required')).toHaveCount(0);
+  // With no series the plugin shows Grafana's standard "No data" state
+  // instead of crashing (SimplePanel.tsx).
+  await expect(page.getByText('No data')).toHaveCount(0);
 });
