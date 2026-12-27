@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Find the speed and direction fields by field name, legend or query name, in any
+  order.
+- Fix a crash when every speed is zero or the step is not a positive number.
+- Count directions outside the 0-360 range.
+- Fix "undefined" in the legend for units without a suffix.
+
 ## 0.2.1
 
 - Show Grafana's standard "No data" state when a query returns no series
