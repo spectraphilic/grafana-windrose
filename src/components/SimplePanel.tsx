@@ -5,6 +5,7 @@ import { css, cx } from '@emotion/css';
 import { useStyles2, useTheme2 } from '@grafana/ui';
 import { PanelDataErrorView } from '@grafana/runtime';
 import * as d3 from 'd3';
+import { getIntervalIndex, getIntervals, getSpeedIntervals, normalizeAngle, selectWindFields } from '../data';
 
 interface Props extends PanelProps<SimpleOptions> {}
 
@@ -33,15 +34,6 @@ const getStyles = (theme: GrafanaTheme2, options: SimpleOptions) => {
   };
 };
 
-// Helper function. Returns an array with the intervals from 'start' to 'end'
-// defined by the size of the intervals (step). Example:
-// getIntervals(0, 100, 30) => [[0, 30], [30, 60], [60, 90], [90, 120]]
-const getIntervals = (start: number, end: number, step: number): Array<[number, number]> => {
-  const d = end - start;
-  const n = Math.ceil(d / step);
-  return Array.from({ length: n }, (_, i) => [start + i * step, start + (i + 1) * step]);
-};
-
 const range = (start: number, end?: number, step = 1): number[] => {
   const output = [];
 
@@ -67,48 +59,6 @@ const range = (start: number, end?: number, step = 1): number[] => {
   return output;
 };
 
-const getIntervalIndex = (value: number, intervals: Array<[number, number]>, max = 0): number | null => {
-  // Check value
-  if (value === null) {
-    console.log('Unexpected value is null');
-    return null;
-  }
-
-  // Empty intervals
-  if (!Array.isArray(intervals[0])) {
-    return null;
-  }
-
-  // Below lower limit
-  if (value < intervals[0][0]) {
-    return null;
-  }
-
-  // For circular intervals, the 1st interval starts at a negative value
-  const len = intervals.length;
-  const lastInterval = intervals[len - 1];
-  if (value >= lastInterval[1]) {
-    value -= max;
-  }
-
-  // Within range
-  for (let i = 0; i < len; i++) {
-    const [low, high] = intervals[i];
-    if (value >= low && value < high) {
-      return i;
-    }
-  }
-
-  // Last interval is right-closed (except in circular intervals)
-  if (value === lastInterval[1]) {
-    return len - 1;
-  }
-
-  // Above upper limit
-  console.warn(`getIntervalIndex ${value} too big`);
-  return null;
-};
-
 export const SimplePanel: React.FC<Props> = ({ id, options, data, width, height, fieldConfig }) => {
   const theme = useTheme2();
   const styles = useStyles2(() => getStyles(theme, options));
@@ -116,44 +66,32 @@ export const SimplePanel: React.FC<Props> = ({ id, options, data, width, height,
   let speeds: number[] = [];
   let angles: number[] = [];
 
-  if (data.series.length === 1) {
-    const fields = data.series[0].fields;
-    speeds = fields.find((field, index) => field.name === 'speed')?.values || [];
-    angles = fields.find((field, index) => field.name === 'direction')?.values || [];
-  } else if (data.series.length > 1) {
-    const speedSeries =
-      data.series.find((series, index) => {
-        series.fields.some((field) => field.name === 'speed');
-      }) || data.series[0]; // Default to first series if no "speed" field found
-
-    const directionSeries =
-      data.series.find((series, index) => {
-        series.fields.some((field) => field.name === 'direction');
-      }) || data.series[1]; // Default to second series if no "direction" field found
-
-    speeds = speedSeries.fields[1].values;
-    angles = directionSeries.fields[1].values;
+  if (data.series.length > 0) {
+    const { speed, direction } = selectWindFields(data.series);
+    speeds = Array.from(speed.values);
+    angles = Array.from(direction.values);
   }
 
-  const speedMax = speeds.length > 0 ? Math.max(...speeds) : 0;
-  const raw = angles.map((angle, index) => [angle, speeds[index]]).filter(([angle, speed]) => speed != null);
+  const speedMax = d3.max(speeds, Number) ?? 0;
+  const raw = angles
+    .map((angle, index) => [angle, speeds[index]])
+    .filter(([angle, speed]) => angle != null && speed != null);
 
   // Configuration
   const slices = +options.slices;
   const start = +options.start;
-  const step = options.step === '' ? Math.ceil(speedMax / 8) : +parseInt(options.step, 10);
   const unit = options.unit;
 
   // Intervals
   const angleStep = 360 / slices;
   const angleIntervals = getIntervals(-angleStep / 2, 360 - angleStep / 2, angleStep);
-  const speedIntervals = getIntervals(start, speedMax, step);
+  const speedIntervals = getSpeedIntervals(speedMax, start, options.step);
 
   // [angle-index][speed-index] = 0
   const matrix = [...Array(angleIntervals.length)].map((x) => Array(speedIntervals.length).fill(0));
   // [angle-index][speed-index] = n
   for (let i = 0; i < raw.length; i++) {
-    let j = getIntervalIndex(raw[i][0], angleIntervals, 360);
+    let j = getIntervalIndex(normalizeAngle(raw[i][0]), angleIntervals, 360);
     let k = getIntervalIndex(raw[i][1], speedIntervals);
     if (j != null && k != null) {
       matrix[j][k]++;
@@ -165,7 +103,7 @@ export const SimplePanel: React.FC<Props> = ({ id, options, data, width, height,
   // z = speed     - color
 
   // Columns
-  const zLabels = speedIntervals.map((x) => x[0] + ' - ' + x[1]);
+  const zLabels = speedIntervals.map((x) => +x[0].toFixed(6) + ' - ' + +x[1].toFixed(6));
 
   // [{angle: angle, 0: count-0, ..., n-1: count-n-1, total: count-total} ... ]
   const renderData = [];
@@ -186,7 +124,7 @@ export const SimplePanel: React.FC<Props> = ({ id, options, data, width, height,
   // Percent
   if (options.scale === 'percent') {
     const max = d3.sum(renderData, (d) => d.total);
-    const tmpScale = d3.scaleLinear([0, max], [0, 1]);
+    const tmpScale = d3.scaleLinear([0, max || 1], [0, 1]);
     for (let i = 0; i < renderData.length; i++) {
       for (let key in renderData[i]) {
         if (key !== 'angle') {
@@ -436,7 +374,7 @@ export const SimplePanel: React.FC<Props> = ({ id, options, data, width, height,
               <g key={i} transform={`translate(0, ${i * 20})`}>
                 <rect width={18} height={18} fill={getColor(d)} />
                 <text x={24} y={9} dy="0.35em" fill={theme.colors.text.primary} className={styles.zLabel}>
-                  {`${d}${unitFormatter(i).suffix}`}
+                  {`${d}${unitFormatter(i).suffix ?? ''}`}
                 </text>
               </g>
             ))}
